@@ -1,0 +1,6 @@
+/target/
+/build_html/
+oq_config.json
+mobalytics_debug.json
+*.log
+*.tmp
