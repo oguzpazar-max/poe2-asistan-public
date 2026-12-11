@@ -1331,42 +1331,59 @@ mod imp {
                         && !campaign::is_town_zone(&cur_z)
                         && !LEARN_BUSY.swap(true, std::sync::atomic::Ordering::AcqRel)
                     {
-                        if let Some(area_id) = layout_assets::zone_to_area_id(&cur_z) {
-                            let needs_learn = layout_assets::exile_ui_template_count(area_id) <= 1
+                        let fallback_area;
+                        let area_id_opt = layout_assets::zone_to_area_id(&cur_z);
+                        let (area_s, needs_learn) = if let Some(area_id) = area_id_opt {
+                            let nl = layout_assets::exile_ui_template_count(area_id) <= 1
                                 || layout_assets::get_area_layout_files(area_id)
                                     .iter()
                                     .filter(|f| !f.starts_with("custom/"))
                                     .filter_map(|f| layout_assets::load_layout_image(f))
                                     .all(|img| !layout_assets::is_template_detailed_map(&img));
-                            if needs_learn {
-                                state.auto_learn_count += 1;
-                                state.last_auto_learn_at = Some(std::time::Instant::now());
-                                let shared_c = state.shared.clone();
-                                let hwnd_val = hwnd as isize;
-                                let area_s = area_id.to_string();
-                                std::thread::spawn(move || {
-                                    std::thread::sleep(std::time::Duration::from_millis(180));
-                                    unsafe { ShowWindow(hwnd_val as HWND, SW_HIDE) };
-                                    std::thread::sleep(std::time::Duration::from_millis(50));
-                                    let cap = crate::capture::capture_center_map_region();
-                                    unsafe { ShowWindow(hwnd_val as HWND, SW_SHOWNOACTIVATE) };
-                                    if let Ok(center_img) = cap {
-                                        if let Some(saved_name) = layout_assets::learn_layout_from_capture(&area_s, &cur_z, &center_img) {
-                                            if let Ok(mut s) = shared_c.lock() {
-                                                s.active_layout_file = Some(saved_name.clone());
-                                                s.layout_confident = true;
-                                                s.layout_rotation = 0;
-                                                s.layout_flip_x = false;
-                                                s.user_overrode_orientation = true;
-                                            }
-                                            super::push_log(&shared_c, &format!("Oto-öğrenme kaydedildi: {saved_name}"));
-                                        }
-                                    }
-                                    LEARN_BUSY.store(false, std::sync::atomic::Ordering::Release);
-                                });
-                            } else {
-                                LEARN_BUSY.store(false, std::sync::atomic::Ordering::Release);
+                            (area_id.to_string(), nl)
+                        } else {
+                            fallback_area = cur_z
+                                .chars()
+                                .map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' })
+                                .collect::<String>();
+                            (fallback_area, !cur_z.trim().is_empty())
+                        };
+                        if needs_learn {
+                            if state.auto_learn_count == 0 {
+                                let en = state.shared.lock().map(|s| s.lang_en).unwrap_or(false);
+                                super::push_log(
+                                    &state.shared,
+                                    if en {
+                                        "No suitable minimap for this map — learning mode active"
+                                    } else {
+                                        "Bu map için uygun minimap hazırlanamıyor — öğrenme modu aktif"
+                                    },
+                                );
                             }
+                            state.auto_learn_count += 1;
+                            state.last_auto_learn_at = Some(std::time::Instant::now());
+                            let shared_c = state.shared.clone();
+                            let hwnd_val = hwnd as isize;
+                            std::thread::spawn(move || {
+                                std::thread::sleep(std::time::Duration::from_millis(180));
+                                unsafe { ShowWindow(hwnd_val as HWND, SW_HIDE) };
+                                std::thread::sleep(std::time::Duration::from_millis(50));
+                                let cap = crate::capture::capture_center_map_region();
+                                unsafe { ShowWindow(hwnd_val as HWND, SW_SHOWNOACTIVATE) };
+                                if let Ok(center_img) = cap {
+                                    if let Some(saved_name) = layout_assets::learn_layout_from_capture(&area_s, &cur_z, &center_img) {
+                                        if let Ok(mut s) = shared_c.lock() {
+                                            s.active_layout_file = Some(saved_name.clone());
+                                            s.layout_confident = true;
+                                            s.layout_rotation = 0;
+                                            s.layout_flip_x = false;
+                                            s.user_overrode_orientation = true;
+                                        }
+                                        super::push_log(&shared_c, &format!("Oto-öğrenme kaydedildi: {saved_name}"));
+                                    }
+                                }
+                                LEARN_BUSY.store(false, std::sync::atomic::Ordering::Release);
+                            });
                         } else {
                             LEARN_BUSY.store(false, std::sync::atomic::Ordering::Release);
                         }
@@ -1443,10 +1460,10 @@ mod imp {
             WidgetKind::Minimap => {
                 snap.edit_mode
                     || (snap.minimap_visible
-                        && snap.layout_confident
                         && !campaign::is_town_zone(&snap.current_zone)
-                        && (snap.active_layout_file.is_some()
-                            || campaign::find_zone(&snap.current_zone).is_some()))
+                        && (snap.layout_confident
+                            || (snap.active_layout_file.is_none()
+                                && campaign::find_zone(&snap.current_zone).is_none())))
             }
             WidgetKind::PriceCheck => snap.price_visible,
             WidgetKind::PobTrade => snap.pob_visible,
@@ -2338,6 +2355,23 @@ mod imp {
                     );
                 }
             }
+        } else if snap.active_layout_file.is_none() {
+            SelectObject(dc, f_lbl as HGDIOBJ);
+            let msg = if en {
+                "No suitable minimap for this map.\nLearning mode is active."
+            } else {
+                "Bu map için uygun minimap hazırlanamıyor.\nÖğrenme modu aktif."
+            };
+            draw_shadow_text(
+                dc,
+                msg,
+                map_x + 8,
+                map_y + map_h / 2 - 20,
+                map_w - 16,
+                44,
+                rgb(245, 200, 100),
+                DT_CENTER | DT_WORDBREAK,
+            );
         }
 
         // Alt bar: Hover detayı varsa onu, yoksa Pusula yönünü göster
