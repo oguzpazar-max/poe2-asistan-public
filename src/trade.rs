@@ -40,7 +40,13 @@ pub fn find_resource(file_name: &str) -> Option<PathBuf> {
 
 /// leagues.json dosyasından güncel PoE 2 liglerini okur (Python: get_active_leagues).
 pub fn get_active_leagues() -> Vec<String> {
-    let default_leagues = vec!["Standard".to_string(), "Hardcore".to_string()];
+    let default_leagues = vec![
+        "Conquerors of Wraeclast".to_string(),
+        "HC Conquerors of Wraeclast".to_string(),
+        "SSF Conquerors of Wraeclast".to_string(),
+        "Standard".to_string(),
+        "Hardcore".to_string(),
+    ];
     let Some(path) = find_resource("leagues.json") else {
         return default_leagues;
     };

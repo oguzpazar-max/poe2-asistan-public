@@ -426,6 +426,9 @@ pub fn normalize_mobalytics_slot(raw_slot: &str) -> String {
         "charm1" | "charm_1" => Some("Charm 1"),
         "charm2" | "charm_2" => Some("Charm 2"),
         "charm3" | "charm_3" => Some("Charm 3"),
+        "charm4" | "charm_4" => Some("Charm 4"),
+        "charm5" | "charm_5" => Some("Charm 5"),
+        "charm6" | "charm_6" => Some("Charm 6"),
         _ => None,
     };
     if let Some(m) = mapped {
@@ -446,7 +449,7 @@ pub fn normalize_mobalytics_slot(raw_slot: &str) -> String {
         };
     }
     if s.contains("charm") {
-        for i in ['1', '2', '3'] {
+        for i in ['1', '2', '3', '4', '5', '6'] {
             if s.contains(i) {
                 return format!("Charm {i}");
             }
@@ -2043,6 +2046,8 @@ Implicits: 0
         assert_eq!(normalize_mobalytics_slot("ring2"), "Ring 2");
         assert_eq!(normalize_mobalytics_slot("flask2"), "Flask 2");
         assert_eq!(normalize_mobalytics_slot("charm3"), "Charm 3");
+        assert_eq!(normalize_mobalytics_slot("charm4"), "Charm 4");
+        assert_eq!(normalize_mobalytics_slot("charm_6"), "Charm 6");
         assert_eq!(normalize_mobalytics_slot("Jewel 2"), "Jewel 2");
         assert_eq!(normalize_mobalytics_slot(""), "Unknown");
     }

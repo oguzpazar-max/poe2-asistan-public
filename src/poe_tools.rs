@@ -382,6 +382,17 @@ pub struct CheatSheetSection {
 pub fn cheat_sheets() -> Vec<CheatSheetSection> {
     vec![
         CheatSheetSection {
+            title: "1.0: Conquerors of Wraeclast & Atlas Reforged",
+            subtitle: "Yeni Lig, 75 Puan Atlas, 6 Act & 6 Charm",
+            bullets: &[
+                "Conquerors of Wraeclast: Varric ile Karui/Ezomyte/Maraketh birlikleri topla; 100+ kaleyi kuşatıp global Item Rarity ve özel haritalar aç.",
+                "Campaign (1.0): Interlude'lar kaldırıldı; Act 5 & Act 6 (Oriath) eklendi. Haritalardaki Supply Cache'leri topla.",
+                "Atlas Reforged: Eski 300+ düğümlü ağaç 75 puanlık yoğun Atlas ağacına indirildi; lig mekanik hub'larına (Breach/Ritual vb.) doğrudan gidilebiliyor.",
+                "Pinnacle Bosslar 3 Atlas puanı verir; Death Recap ile ölüm sebebini ve hasar tipini görebilirsin.",
+                "1.0 Denge: Maksimum 6 Charm Slotu; Spell Gem sınırları (Staff +4, Wand +3, Focus +1); Jewel'larda Crit Chance artık yok; Bleed 2x güçlendi.",
+            ],
+        },
+        CheatSheetSection {
             title: "Trial of the Sekhemas",
             subtitle: "Honour & Relic Yönetimi",
             bullets: &[
@@ -446,14 +457,14 @@ pub struct CraftingGuide {
 pub fn crafting_guides() -> Vec<CraftingGuide> {
     vec![
         CraftingGuide {
-            slot: "Silah (Bow / Quarterstaff / Wand / Mace)",
-            min_ilvl: "ilvl 81-82+ (En yüksek Tier Flat / % Phys / +Gem Level)",
+            slot: "Silah (Sword / Dagger / Bow / Quarterstaff / Wand / Mace)",
+            min_ilvl: "ilvl 81-82+ (1.0: Staff max +4, Wand max +3, Focus max +1 Gem)",
             steps: &[
                 "1) Beyaz (Normal) yüksek ilvl taban bul -> Orb of Transmutation + Orb of Augmentation ile 2 iyi prefix/suffix yakala.",
                 "2) Tek mod beyaz tabanda garantili mod için uygun Essence (Phys / Fire / Cold / Lightning / Caster) kullan.",
                 "3) İyi 2 modlu Magic eşyaya Greater Essence veya Regal Orb atıp Rare yap.",
                 "4) Boş slotları Exalted Orb ile doldur; kötü düşük tier mod gelirse Omen of Whittling + Chaos Orb ile temizle.",
-                "5) Kalite (%20), Rune soketleri (Iron Rune / Soul Core) ve son aşamada isteğe bağlı Vaal Orb.",
+                "5) 1.0 Notu: Duelist (Sword) ve Shadow (Dagger/Trap) tabanlarında Flat Phys + Attack Speed öncelikli; Caster silahlarda +Gem sınırlarını (+4/+3/+1) unutma.",
             ],
             key_omens: &[
                 "Omen of Whittling: Bir sonraki Chaos Orb'un en düşük level modifier'ı silmesini sağlar.",
@@ -912,6 +923,8 @@ pub fn is_town_or_hideout(zone: &str) -> bool {
         || low.contains("caravan")
         || low.contains("ziggurat refuge")
         || low.contains("kingsmarch")
+        || low == "oriath"
+        || low.contains("oriath docks")
 }
 
 pub fn format_duration(secs: u64) -> String {

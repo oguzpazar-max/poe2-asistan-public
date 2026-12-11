@@ -56,7 +56,7 @@ impl Default for AppConfig {
         Self {
             alert_threshold_pct: 40,
             sound_enabled: true,
-            league: "Standard".to_string(),
+            league: "Conquerors of Wraeclast".to_string(),
             language: "tr".to_string(),
             auto_min_80: true,
             client_log_path: String::new(),

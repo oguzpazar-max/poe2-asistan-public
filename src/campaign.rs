@@ -875,6 +875,9 @@ pub fn is_town_zone(name: &str) -> bool {
         || low.contains("caravan")
         || low.contains("hideout")
         || low.contains("refuge")
+        || low.contains("kingsmarch")
+        || low == "oriath"
+        || low.contains("oriath docks")
 }
 
 /// PoE 2 `Client.txt` içinden "You have entered <Zone>.",
